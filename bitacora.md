@@ -122,3 +122,24 @@ Resultado a mano: **356000**. El programa devuelve **356000**. Incluye la venta 
 | 12 | 3 | sí | 985000 | 11 |
 
 985000 / 11 = **89545.45**. El programa devuelve **89545.45**.
+
+## MiniReto 3 · Del ciclo al método
+
+### Las cinco preguntas por función
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+|---|---|---|---|---|---|
+| totalVendidoM | todas las ventas | nada | cada venta en su valor (`map`) | la suma de valores (`reduce`) | no agrupa |
+| unidadesVendidasM | todas las ventas | nada | nada | la suma de cantidades (`reduce`) | no agrupa |
+| ventasPorCiudadM | todas las ventas | las de la ciudad normalizada (`filter`) | venta → valor | la suma de valores (`reduce`) | no agrupa |
+| totalPorCiudad | todas las ventas | nada | la ciudad en su clave normalizada | el valor de cada ciudad | objeto diccionario por ciudad normalizada |
+| unidadesPorProducto | todas las ventas | nada | nada | las unidades de cada producto | objeto diccionario por producto |
+| topProductosPorValor | todas las ventas y luego los pares de `Object.entries` | solo los primeros k (`slice`) | el diccionario en pares [producto, valor] | el valor de cada producto | por producto; ordena una copia (`[...]`) de mayor a menor |
+
+### Resultado de verificar.js
+
+Todos los pares ciclo/método dan **OK**: totalVendido, unidadesVendidas, ventasPorCiudad en las 4 ciudades y el arreglo vacío.
+
+- totalPorCiudad: Medellín 356000, Bogotá 276000, Cali 185000, Pereira 168000 (4 ciudades, sin duplicados).
+- topProductosPorValor(3): Origen Huila 500 g (294000), Origen Sierra 500 g (225000), Prensa francesa (190000).
+- `sort` se hace sobre una copia, así que el arreglo `ventas` conserva su orden original (verificado en el script).

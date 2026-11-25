@@ -60,11 +60,64 @@ function ventasPorCiudad(ventas, ciudad) {
   return total;
 }
 
+// Versiones con métodos de arreglo
+
+function totalVendidoM(ventas) {
+  return ventas.map(valorVenta).reduce((suma, valor) => suma + valor, 0);
+}
+
+function unidadesVendidasM(ventas) {
+  return ventas.reduce((suma, venta) => suma + venta.cantidad, 0);
+}
+
+function ventasPorCiudadM(ventas, ciudad) {
+  const buscada = normalizar(ciudad);
+  return ventas
+    .filter(venta => normalizar(venta.ciudad) === buscada)
+    .reduce((suma, venta) => suma + valorVenta(venta), 0);
+}
+
+// Agrupa por ciudad normalizada; muestra el nombre como aparece la primera vez
+function totalPorCiudad(ventas) {
+  const nombres = {};
+  return ventas.reduce((grupos, venta) => {
+    const clave = normalizar(venta.ciudad);
+    if (!(clave in nombres)) nombres[clave] = venta.ciudad.trim();
+    const nombre = nombres[clave];
+    grupos[nombre] = (grupos[nombre] || 0) + valorVenta(venta);
+    return grupos;
+  }, {});
+}
+
+function unidadesPorProducto(ventas) {
+  return ventas.reduce((grupos, venta) => {
+    grupos[venta.producto] = (grupos[venta.producto] || 0) + venta.cantidad;
+    return grupos;
+  }, {});
+}
+
+function topProductosPorValor(ventas, k) {
+  const valores = ventas.reduce((grupos, venta) => {
+    grupos[venta.producto] = (grupos[venta.producto] || 0) + valorVenta(venta);
+    return grupos;
+  }, {});
+  return [...Object.entries(valores)]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, k)
+    .map(([producto, valor]) => ({ producto, valor }));
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
   unidadesVendidas,
   ventaMayor,
   ticketPromedio,
-  ventasPorCiudad
+  ventasPorCiudad,
+  totalVendidoM,
+  unidadesVendidasM,
+  ventasPorCiudadM,
+  totalPorCiudad,
+  unidadesPorProducto,
+  topProductosPorValor
 };
