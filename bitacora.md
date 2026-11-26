@@ -207,3 +207,48 @@ Se cumplió: cuando n crece 10 veces, las tres funciones lineales hacen 10 veces
 | totalPorCiudad | O(n) | Un ciclo; sumar al grupo del objeto es O(1). Los números: n operaciones. |
 
 Ninguna de estas funciones es O(n²): no hay ciclos anidados.
+
+## MiniReto 6 · El reporte que se volvió lento
+
+Con los datos del Día 1, `clientesRecurrentes(ventas)` devuelve `["C01", "C02", "C03"]` ✔.
+
+### Traza con 5 ventas (clientes C01, C02, C01, C03, C02)
+
+| i | se compara con j = | comparaciones |
+|---|---|---|
+| 0 (C01) | 1, 2, 3, 4 | 4 (en j=2 encuentra C01 → recurrente) |
+| 1 (C02) | 2, 3, 4 | 3 (en j=4 encuentra C02 → recurrente) |
+| 2 (C01) | 3, 4 | 2 |
+| 3 (C03) | 4 | 1 |
+| 4 (C02) | – | 0 |
+
+Total: 4 + 3 + 2 + 1 = **10 comparaciones**. Con n ventas: (n − 1) + (n − 2) + … + 1 = **n(n − 1) / 2**, que crece como n².
+
+### Tiempos medidos (`node src/medirRecurrentes.js`)
+
+| n | tiempo | factor respecto al anterior |
+|---|---|---|
+| 1.000 | 6,0 ms | – |
+| 2.000 | 17,3 ms | ×2,9 |
+| 4.000 | 83,6 ms | ×4,8 |
+| 8.000 | 373,7 ms | ×4,5 |
+| 16.000 | 1.094 ms | ×2,9 |
+| 32.000 | 4.624 ms | ×4,2 |
+| 100.000 | 69.391 ms (1 min 9 s) | – |
+
+### Análisis
+
+Cuando n se duplica, el tiempo se multiplica **aproximadamente por 4** (entre ×2,9 y ×4,8; con tamaños pequeños el ruido del equipo pesa más). Eso es lo que predice O(n²): (2n)² = 4n².
+
+### Estimaciones a partir de las mediciones
+
+- **100.000 ventas:** desde 32.000 (4,6 s): (100.000 / 32.000)² ≈ 9,8 → 4,6 s × 9,8 ≈ **45 s**. Como era menos de 2 minutos, lo ejecuté: tardó **69 s** (el mismo orden de magnitud; el costo extra de `includes` y del equipo lo hacen algo mayor).
+- **1.000.000 de ventas:** desde la medición real de 100.000 (69,4 s): (1.000.000 / 100.000)² = 100 → 69,4 s × 100 ≈ **6.940 s ≈ 1 hora y 56 minutos**.
+
+### Costo oculto: `recurrentes.includes`
+
+`includes` también recorre un arreglo: revisa uno por uno los clientes ya guardados. Gracias al `&&`, solo se ejecuta cuando los dos clientes coinciden, pero en el peor caso (muchos pares iguales y muchos recurrentes ya guardados, hasta n/2) cada una de las n²/2 comparaciones podría recorrer hasta n/2 elementos. El peor caso deja de ser O(n²) y llega a **O(n³)**.
+
+### Conclusión para la gerente
+
+El reporte de clientes recurrentes compara cada venta con todas las demás, una por una. Si el número de ventas se duplica, el trabajo no se duplica: se cuadruplica. Con las ventas de hoy tarda menos de un segundo, pero con 100.000 ventas ya tarda más de un minuto, y con un millón tardaría casi dos horas. No es un problema del computador sino de la forma en que se hace la búsqueda, y se puede corregir.
