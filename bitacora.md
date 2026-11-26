@@ -173,3 +173,37 @@ Todos los pares ciclo/método dan **OK**: totalVendido, unidadesVendidas, ventas
 ### Verificación final
 
 `node src/reporte.js` muestra las cuatro secciones y los dos resúmenes por día, sin `NaN`, `undefined` ni grupos duplicados.
+
+## MiniReto 5 · ¿Cuánto cuesta cada reporte?
+
+### Predicción (antes de medir)
+
+Si n se multiplica por 10:
+- `primeraVenta`: las operaciones **no cambian** (solo lee la posición 0).
+- `totalVendido`: se multiplican por **10** (visita cada venta una vez).
+- `ventaMayor`: se multiplican por **10** (visita y compara cada venta una vez, 2 operaciones por venta).
+- `totalPorCiudad`: se multiplican por **10** (visita cada venta una vez y la suma a su grupo).
+
+### Resultados de `node src/medir.js`
+
+| n | primeraVenta | totalVendido | ventaMayor | totalPorCiudad |
+|---|---|---|---|---|
+| 100 | 1 | 100 | 200 | 100 |
+| 1.000 | 1 | 1.000 | 2.000 | 1.000 |
+| 10.000 | 1 | 10.000 | 20.000 | 10.000 |
+| 100.000 | 1 | 100.000 | 200.000 | 100.000 |
+
+### Comparación con la predicción
+
+Se cumplió: cuando n crece 10 veces, las tres funciones lineales hacen 10 veces más operaciones, y `primeraVenta` se queda en 1. `ventaMayor` hace el doble que `totalVendido` (2n), pero crece igual.
+
+### Clasificación Big O
+
+| Función | Big O | Justificación |
+|---|---|---|
+| primeraVenta | O(1) | Solo accede a `ventas[0]`, sin ciclo. Los números: siempre 1. |
+| totalVendido | O(n) | Un `for...of` que visita cada venta una vez. Los números: n operaciones. |
+| ventaMayor | O(n) | Un solo ciclo con una comparación por venta: 2n, que se simplifica a O(n). |
+| totalPorCiudad | O(n) | Un ciclo; sumar al grupo del objeto es O(1). Los números: n operaciones. |
+
+Ninguna de estas funciones es O(n²): no hay ciclos anidados.
