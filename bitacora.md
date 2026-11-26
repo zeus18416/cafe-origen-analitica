@@ -143,3 +143,33 @@ Todos los pares ciclo/método dan **OK**: totalVendido, unidadesVendidas, ventas
 - totalPorCiudad: Medellín 356000, Bogotá 276000, Cali 185000, Pereira 168000 (4 ciudades, sin duplicados).
 - topProductosPorValor(3): Origen Huila 500 g (294000), Origen Sierra 500 g (225000), Prensa francesa (190000).
 - `sort` se hace sobre una copia, así que el arreglo `ventas` conserva su orden original (verificado en el script).
+
+## MiniReto 4 · Analítica v0.1
+
+### Error 1 · "Bogotá aparece dos veces"
+
+- **Síntoma:** en el reporte por ciudad, Bogotá sale en dos filas.
+- **Entrada que lo produce:** una venta con la ciudad escrita `"Bogotá "` (con espacio al final). En la muestra pasa lo mismo con `"medellín"`.
+- **Hipótesis:** la agrupación usa el texto de la ciudad tal cual, y `"Bogotá"` y `"Bogotá "` son claves distintas.
+- **Prueba realizada:** agrupé la muestra más una venta extra con `"Bogotá "`, con una versión sin normalizar y con `totalPorCiudad`:
+  ```js
+  const prueba = [...ventas, { id: 13, fecha: "2026-09-07", cliente: "C09", producto: "Molino manual", ciudad: "Bogotá ", cantidad: 1, precio: 120000 }];
+  const ingenuo = v => v.reduce((g, x) => { g[x.ciudad] = (g[x.ciudad] || 0) + x.cantidad * x.precio; return g; }, {});
+  ```
+  - Sin normalizar: `{ Medellín: 221000, Bogotá: 276000, Cali: 185000, medellín: 135000, Pereira: 168000, "Bogotá ": 120000 }` → 6 grupos, con Bogotá y Medellín duplicadas.
+  - `totalPorCiudad`: `{ Medellín: 356000, Bogotá: 396000, Cali: 185000, Pereira: 168000 }` → 4 grupos.
+- **Causa:** se comparaba el texto sin limpiar.
+- **Corrección:** la clave del grupo se calcula con `trim().toLowerCase()`. Mi versión ya no presenta el error.
+
+### Error 2 · "El ticket promedio da NaN en un día sin ventas"
+
+- **Síntoma:** al filtrar un día sin ventas, el ticket promedio muestra `NaN`.
+- **Entrada que lo produce:** `ventasDelDia(ventas, "2026-09-10")`, que devuelve `[]`.
+- **Hipótesis:** el promedio divide entre la cantidad de ventas, y con 0 ventas queda `0 / 0`.
+- **Prueba realizada:** `totalVendido(dia) / dia.length` da `NaN`; `ticketPromedio(dia)` da `0`.
+- **Causa:** `0 / 0` en JavaScript es `NaN`.
+- **Corrección:** `ticketPromedio` cuenta las ventas válidas y, si son 0, devuelve 0 antes de dividir. El reporte del día sin ventas muestra todo en $0 y "sin ventas" en la venta mayor.
+
+### Verificación final
+
+`node src/reporte.js` muestra las cuatro secciones y los dos resúmenes por día, sin `NaN`, `undefined` ni grupos duplicados.
