@@ -124,6 +124,26 @@ function clientesRecurrentes(ventas) {
   return recurrentes;
 }
 
+// 4 recorridos y 3 arreglos intermedios
+function totalCiudadCadena(ventas, ciudad) {
+  const buscada = normalizar(ciudad);
+  return ventas
+    .map(venta => ({ ...venta, ciudad: normalizar(venta.ciudad) }))
+    .filter(venta => venta.ciudad === buscada)
+    .map(valorVenta)
+    .reduce((suma, valor) => suma + valor, 0);
+}
+
+// 1 recorrido y ningún arreglo intermedio
+function totalCiudadUnaPasada(ventas, ciudad) {
+  const buscada = normalizar(ciudad);
+  let total = 0;
+  for (const venta of ventas) {
+    if (normalizar(venta.ciudad) === buscada) total += valorVenta(venta);
+  }
+  return total;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -138,5 +158,7 @@ module.exports = {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
-  clientesRecurrentes
+  clientesRecurrentes,
+  totalCiudadCadena,
+  totalCiudadUnaPasada
 };

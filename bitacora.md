@@ -252,3 +252,44 @@ Cuando n se duplica, el tiempo se multiplica **aproximadamente por 4** (entre ×
 ### Conclusión para la gerente
 
 El reporte de clientes recurrentes compara cada venta con todas las demás, una por una. Si el número de ventas se duplica, el trabajo no se duplica: se cuadruplica. Con las ventas de hoy tarda menos de un segundo, pero con 100.000 ventas ya tarda más de un minuto, y con un millón tardaría casi dos horas. No es un problema del computador sino de la forma en que se hace la búsqueda, y se puede corregir.
+
+## MiniReto 7 · Tiempo, memoria y cadenas de métodos
+
+### Comprobación con 10.000 ventas generadas
+
+| Ciudad | totalCiudadCadena | totalCiudadUnaPasada | ¿Iguales? |
+|---|---|---|---|
+| Medellín | 495008000 | 495008000 | sí |
+| Cali | 493648000 | 493648000 | sí |
+
+### Recorridos y arreglos intermedios
+
+| Versión | Recorridos completos | Arreglos nuevos | Tiempo | Espacio extra |
+|---|---|---|---|---|
+| totalCiudadCadena | 4 en el peor caso (`map`, `filter`, `map`, `reduce`) | 3 (copia normalizada, filtrado, valores) | O(n) | O(n) |
+| totalCiudadUnaPasada | 1 (`for...of`) | 0 (solo la variable `total`) | O(n) | O(1) |
+
+### ¿Por qué las dos son O(n) en tiempo?
+
+La cadena hace como máximo 4n operaciones (n por cada método). En Big O se eliminan las constantes porque solo interesa cómo crece el trabajo cuando crece n: si n se duplica, tanto n como 4n se duplican. Por eso **O(4n) se simplifica a O(n)**. La diferencia de 4 a 1 es real en segundos, pero no cambia la forma en que crece.
+
+### Complejidad espacial del motor
+
+| Función | Espacio extra | Por qué |
+|---|---|---|
+| valorVenta | O(1) | Solo multiplica |
+| totalVendido, unidadesVendidas, ventaMayor, ticketPromedio, ventasPorCiudad | O(1) | Unas pocas variables, sin importar n |
+| totalVendidoM | O(n) | `map` crea un arreglo de n valores antes del `reduce` |
+| unidadesVendidasM | O(1) | `reduce` directo, sin arreglo intermedio |
+| ventasPorCiudadM | O(n) | `filter` crea un arreglo que, en el peor caso, tiene las n ventas |
+| totalPorCiudad | O(c), c = ciudades distintas; O(n) en el peor caso | El objeto guarda un grupo por ciudad distinta |
+| unidadesPorProducto | O(p); O(n) en el peor caso | Un grupo por producto distinto |
+| topProductosPorValor | O(p); O(n) en el peor caso | Diccionario por producto, más la copia de `Object.entries` para ordenar |
+| ventasDelDia | O(n) | `filter` puede devolver todas las ventas |
+| clientesRecurrentes | O(n) | El arreglo `recurrentes` puede llegar a n/2 clientes |
+| totalCiudadCadena | O(n) | 3 arreglos intermedios de hasta n elementos |
+| totalCiudadUnaPasada | O(1) | Solo la variable `total` |
+
+### Decisión
+
+Dejo **`totalCiudadUnaPasada`** como versión oficial. La cadena se lee muy bien, pero recorre los datos hasta 4 veces y crea 3 arreglos del tamaño de los datos. El marketplace correrá el motor en un servidor con memoria limitada, y la versión de una pasada usa memoria O(1) y sigue siendo fácil de leer: un ciclo, una condición y un acumulador.
