@@ -303,3 +303,35 @@ Creé `RENDIMIENTO.md` con la tabla de las 16 funciones del motor (tiempo, espac
 - **Revisor:** _(nombre)_
 - **Observación:** _(pendiente)_
 - **Respuesta:** _(pendiente)_
+
+## MiniReto 9 · Clientes recurrentes en tiempo lineal
+
+### Método de resolución
+
+1. **Entender.** Entrada: arreglo de ventas, cada una con `cliente`. Salida: arreglo con los códigos de los clientes que aparecen más de una vez, sin repetir. Restricción: menos de 1 segundo con 100.000 ventas. El orden no importa.
+2. **Ejemplos y casos borde.**
+   - Datos del Día 1 → `C01, C02, C03`.
+   - `[]` → `[]`.
+   - Todas las ventas del mismo cliente → `[ese cliente]`.
+   - Todos los clientes distintos → `[]`.
+   - Un cliente con 3 compras debe salir una sola vez.
+3. **Fuerza bruta.** Comparar cada venta con todas las siguientes (la versión original): O(n²) en tiempo, más el `includes`.
+4. **Optimizar.** El trabajo repetido es volver a buscar si un cliente ya apareció. Guardar los vistos en un `Set` hace que esa pregunta cueste O(1). Otra forma: contar compras por cliente en un `Map`.
+5. **Implementar.**
+   - `clientesRecurrentesSet`: un Set `vistos` y un Set `recurrentes`. Si el cliente ya estaba en vistos, va a recurrentes; si no, se agrega a vistos.
+   - `comprasPorCliente`: un Map cliente → número de compras. `clientesRecurrentesMap` se queda con los que tienen más de 1.
+6. **Probar.** `node src/medirRecurrentes.js` compara las tres versiones con los resultados ordenados: **OK** con los datos del Día 1 (3 clientes) y **OK** con 5.000 ventas generadas (1.322 clientes).
+
+### Tabla de tiempos
+
+| n | original O(n²) | Set O(n) | Map O(n) |
+|---|---|---|---|
+| 1.000 | 4,3 ms | 0,19 ms | 0,07 ms |
+| 10.000 | 544,4 ms | 1,46 ms | 1,06 ms |
+| 100.000 | 69.391 ms (medido en el MiniReto 6) | 25,0 ms | 8,3 ms |
+
+De 10.000 a 100.000, la original multiplica su tiempo por ~127 (cuadrática), mientras Set y Map lo multiplican por ~8–17 (lineal). Las dos versiones nuevas procesan 100.000 ventas en mucho menos de 1 segundo.
+
+### Intercambio tiempo/memoria
+
+La versión nueva gana tiempo a cambio de memoria: los Set (o el Map) guardan un registro por cliente distinto. En el peor caso (todos los clientes distintos) son n entradas, o sea **O(n) de memoria extra**. La original casi no usaba memoria (solo el arreglo de recurrentes), pero tardaba O(n²). Para el marketplace conviene pagar esa memoria: con 100.000 ventas son unos pocos MB y el tiempo baja de más de un minuto a milisegundos.
