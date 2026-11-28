@@ -293,3 +293,13 @@ La cadena hace como máximo 4n operaciones (n por cada método). En Big O se eli
 ### Decisión
 
 Dejo **`totalCiudadUnaPasada`** como versión oficial. La cadena se lee muy bien, pero recorre los datos hasta 4 veces y crea 3 arreglos del tamaño de los datos. El marketplace correrá el motor en un servidor con memoria limitada, y la versión de una pasada usa memoria O(1) y sigue siendo fácil de leer: un ciclo, una condición y un acumulador.
+
+## MiniReto 8 · Analítica v0.2
+
+Creé `RENDIMIENTO.md` con la tabla de las 16 funciones del motor (tiempo, espacio, justificación y medición con 10.000 ventas), la proyección para 1.000.000 de ventas, los riesgos y el plan de optimización de `clientesRecurrentes`.
+
+### Revisión de un compañero
+
+- **Revisor:** _(nombre)_
+- **Observación:** _(pendiente)_
+- **Respuesta:** _(pendiente)_
