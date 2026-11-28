@@ -335,3 +335,53 @@ De 10.000 a 100.000, la original multiplica su tiempo por ~127 (cuadrática), mi
 ### Intercambio tiempo/memoria
 
 La versión nueva gana tiempo a cambio de memoria: los Set (o el Map) guardan un registro por cliente distinto. En el peor caso (todos los clientes distintos) son n entradas, o sea **O(n) de memoria extra**. La original casi no usaba memoria (solo el arreglo de recurrentes), pero tardaba O(n²). Para el marketplace conviene pagar esa memoria: con 100.000 ventas son unos pocos MB y el tiempo baja de más de un minuto a milisegundos.
+
+## MiniReto 10 · Combos de regalo y frecuencias
+
+### comboRegalo
+
+- **Fuerza bruta (`comboRegaloBruto`)**: dos ciclos anidados que prueban todos los pares, n(n−1)/2 → **O(n²)**.
+- **Optimizada (`comboRegalo`)**: un `Map` precio → producto. Para cada producto se pregunta si ya apareció su complemento (`valor − precio`). Un solo recorrido → **O(n)** en tiempo y O(n) en memoria.
+
+Pruebas:
+
+| Valor | Resultado (bruta y optimizada) |
+|---|---|
+| 87.000 | Origen Huila 500 g + Origen Sierra 500 g |
+| 61.000 | Origen Nariño 250 g + Taza de cerámica |
+| 10.000 | null (no existe combinación) |
+
+### Traza de `comboRegalo(catalogo, 87000)`
+
+| Producto | Precio | Complemento (87.000 − precio) | ¿Está en el Map? | Map después |
+|---|---|---|---|---|
+| Origen Nariño 250 g | 26.000 | 61.000 | no | {26000} |
+| Origen Huila 500 g | 42.000 | 45.000 | no | {26000, 42000} |
+| Origen Sierra 500 g | 45.000 | 42.000 | **sí** → Origen Huila 500 g | se devuelve el par |
+
+Se detiene en el tercer producto: `[Origen Huila 500 g, Origen Sierra 500 g]`.
+
+### productoEstrellaPorCiudad
+
+Un `Map` por ciudad (normalizada) que cuenta cuántas veces aparece cada producto en sus ventas; mientras cuenta, guarda el más frecuente. Resultado con los datos del Día 1:
+
+| Ciudad | Producto estrella | Veces |
+|---|---|---|
+| Medellín | Origen Huila 500 g | 2 |
+| Bogotá | Origen Nariño 250 g | 3 |
+| Cali | Prensa francesa | 1 |
+| Pereira | Origen Huila 500 g | 1 |
+
+**Regla de desempate:** si dos productos tienen el mismo número de apariciones, gana el que llegó primero a ese número, en el orden de las ventas. Solo se reemplaza la estrella cuando otro producto la supera (`>`), no cuando la iguala. Por eso en Cali, donde Prensa francesa, Origen Huila 500 g y Origen Sierra 500 g aparecen una vez cada uno, gana Prensa francesa (venta 3, la primera). Con `[]` devuelve `{}`.
+
+### primerClienteUnico
+
+Dos recorridos y un Map: el primero cuenta las compras de cada cliente (`comprasPorCliente`) y el segundo recorre las ventas en orden y devuelve el primer cliente con exactamente 1 compra. Con los datos del Día 1 devuelve **C04** (C01, C02 y C03 compran varias veces). Con `[]` devuelve `null`.
+
+### Complejidad
+
+| Función | Tiempo | Justificación |
+|---|---|---|
+| comboRegalo | O(n) | Un recorrido; `has`, `get` y `set` del Map son O(1) |
+| productoEstrellaPorCiudad | O(n) | Un recorrido; cada conteo y comparación es O(1) |
+| primerClienteUnico | O(n) | Dos recorridos (2n → n), con búsquedas O(1) en el Map |

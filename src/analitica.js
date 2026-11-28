@@ -170,6 +170,56 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
+// Fuerza bruta: prueba todos los pares, O(n²)
+function comboRegaloBruto(catalogo, valor) {
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      if (catalogo[i].precio + catalogo[j].precio === valor) return [catalogo[i], catalogo[j]];
+    }
+  }
+  return null;
+}
+
+// Complementos con Map: un solo recorrido, O(n)
+function comboRegalo(catalogo, valor) {
+  const vistos = new Map(); // precio -> producto
+  for (const item of catalogo) {
+    const complemento = valor - item.precio;
+    if (vistos.has(complemento)) return [vistos.get(complemento), item];
+    vistos.set(item.precio, item);
+  }
+  return null;
+}
+
+// Desempate: gana el producto que llegó primero al conteo máximo
+function productoEstrellaPorCiudad(ventas) {
+  const conteos = new Map(); // ciudad -> Map(producto -> veces)
+  const nombres = new Map(); // ciudad normalizada -> nombre como aparece primero
+  const estrellas = {};
+  for (const venta of ventas) {
+    const clave = normalizar(venta.ciudad);
+    if (!nombres.has(clave)) nombres.set(clave, venta.ciudad.trim());
+    const ciudad = nombres.get(clave);
+    if (!conteos.has(ciudad)) conteos.set(ciudad, new Map());
+    const productos = conteos.get(ciudad);
+    const veces = (productos.get(venta.producto) || 0) + 1;
+    productos.set(venta.producto, veces);
+    const actual = estrellas[ciudad];
+    if (!actual || veces > actual.veces) {
+      estrellas[ciudad] = { producto: venta.producto, veces };
+    }
+  }
+  return estrellas;
+}
+
+function primerClienteUnico(ventas) {
+  const compras = comprasPorCliente(ventas);
+  for (const venta of ventas) {
+    if (compras.get(venta.cliente) === 1) return venta.cliente;
+  }
+  return null;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -189,5 +239,9 @@ module.exports = {
   totalCiudadUnaPasada,
   clientesRecurrentesSet,
   comprasPorCliente,
-  clientesRecurrentesMap
+  clientesRecurrentesMap,
+  comboRegaloBruto,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
 };
