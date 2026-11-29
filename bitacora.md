@@ -385,3 +385,56 @@ Dos recorridos y un Map: el primero cuenta las compras de cada cliente (`compras
 | comboRegalo | O(n) | Un recorrido; `has`, `get` y `set` del Map son O(1) |
 | productoEstrellaPorCiudad | O(n) | Un recorrido; cada conteo y comparación es O(1) |
 | primerClienteUnico | O(n) | Dos recorridos (2n → n), con búsquedas O(1) en el Map |
+
+## MiniReto 11 · La mejor racha y el presupuesto exacto
+
+### mejorSemana
+
+- **Fuerza bruta (`mejorSemanaBruta`)**: suma desde cero cada bloque de k días. Hay n − k + 1 bloques de k sumas → **O(n·k)**, que con k cercano a n/2 llega a O(n²).
+- **Ventana deslizante (`mejorSemana`)**: suma la primera ventana una vez y luego, en cada paso, suma el día que entra y resta el que sale → **O(n)**.
+
+**Primeras tres posiciones de la ventana (k = 7):**
+
+```
+Días:      1    2    3    4    5    6    7    8    9   ...
+         [320  410  280  390  510  620  700] 300  290       total = 3230
+          320 [410  280  390  510  620  700  300] 290       3230 − 320 + 300 = 3210
+          320  410 [280  390  510  620  700  300  290]      3210 − 410 + 290 = 3090
+```
+
+**Resultado de septiembre:** la mejor semana empieza el **día 24** (días 24 a 30) con un total de **3.670** (miles de pesos). La fuerza bruta y la ventana coinciden ✔.
+
+**100.000 días al azar:** las dos versiones coinciden ✔. Tiempos: bruta 1,87 ms y ventana 0,77 ms. Con k = 7 la diferencia es pequeña porque k es fijo; con ventanas más grandes la fuerza bruta crece con k y la ventana no.
+
+**Caso borde:** si k es mayor que el número de días (o ≤ 0), las dos devuelven `null`.
+
+### parMasCercano
+
+Ordena una copia de los precios del catálogo de menor a mayor y pone un puntero en cada extremo. Si la suma cabe en el presupuesto, se guarda si es la mejor y se mueve `izq` a la derecha (para probar una suma mayor). Si se pasa, se mueve `der` a la izquierda (para probar una suma menor). Nunca acepta una suma mayor al presupuesto.
+
+| Presupuesto | Resultado |
+|---|---|
+| 100.000 | Filtros de papel x100 + Origen Huila 1 kg = 97.000 |
+| 140.000 | Origen Sierra 500 g + Prensa francesa = 140.000 |
+| 40.000 | null (los dos más baratos suman 44.000) |
+
+**Traza para 100.000** (precios ordenados: 18, 26, 35, 42, 45, 79, 95, 120 mil):
+
+| izq | der | suma | ¿≤ 100.000? | Acción y motivo |
+|---|---|---|---|---|
+| 18.000 | 120.000 | 138.000 | no | se pasa → `der--` para bajar la suma |
+| 18.000 | 95.000 | 113.000 | no | se pasa → `der--` |
+| 18.000 | 79.000 | 97.000 | sí | mejor = 97.000 → `izq++` para intentar subir la suma |
+| 26.000 | 79.000 | 105.000 | no | se pasa → `der--` |
+| 26.000 | 45.000 | 71.000 | sí | no supera 97.000 → `izq++` |
+| 35.000 | 45.000 | 80.000 | sí | no supera → `izq++` |
+| 42.000 | 45.000 | 87.000 | sí | no supera → `izq++` |
+| – | – | – | – | `izq` alcanza a `der`: termina |
+
+### Complejidad
+
+| Función | Tiempo | Justificación |
+|---|---|---|
+| mejorSemanaBruta | O(n·k) | Para cada inicio suma k días |
+| mejorSemana | O(n) | Una suma inicial de k y luego un paso O(1) por día: k + (n − k) = n |
+| parMasCercano | O(n log n) | Ordenar cuesta O(n log n); los dos punteros son O(n). Domina el ordenamiento |

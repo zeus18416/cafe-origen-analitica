@@ -220,6 +220,51 @@ function primerClienteUnico(ventas) {
   return null;
 }
 
+// Fuerza bruta: suma cada bloque de k días desde cero, O(n·k)
+function mejorSemanaBruta(dias, k) {
+  if (k <= 0 || k > dias.length) return null;
+  let mejor = null;
+  for (let i = 0; i + k <= dias.length; i++) {
+    let suma = 0;
+    for (let j = i; j < i + k; j++) suma += dias[j];
+    if (mejor === null || suma > mejor.total) mejor = { total: suma, diaInicio: i + 1 };
+  }
+  return mejor;
+}
+
+// Ventana deslizante: entra un día y sale otro, O(n)
+function mejorSemana(dias, k) {
+  if (k <= 0 || k > dias.length) return null;
+  let suma = 0;
+  for (let i = 0; i < k; i++) suma += dias[i];
+  let mejor = { total: suma, diaInicio: 1 };
+  for (let i = k; i < dias.length; i++) {
+    suma = suma + dias[i] - dias[i - k];
+    if (suma > mejor.total) mejor = { total: suma, diaInicio: i - k + 2 };
+  }
+  return mejor;
+}
+
+// Dos punteros sobre los precios ordenados: la mayor suma sin superar el presupuesto
+function parMasCercano(productos, presupuesto) {
+  const ordenados = [...productos].sort((a, b) => a.precio - b.precio);
+  let izq = 0;
+  let der = ordenados.length - 1;
+  let mejor = null;
+  while (izq < der) {
+    const suma = ordenados[izq].precio + ordenados[der].precio;
+    if (suma <= presupuesto) {
+      if (mejor === null || suma > mejor.total) {
+        mejor = { productos: [ordenados[izq], ordenados[der]], total: suma };
+      }
+      izq++;
+    } else {
+      der--;
+    }
+  }
+  return mejor;
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -243,5 +288,8 @@ module.exports = {
   comboRegaloBruto,
   comboRegalo,
   productoEstrellaPorCiudad,
-  primerClienteUnico
+  primerClienteUnico,
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano
 };
