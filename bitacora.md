@@ -300,9 +300,9 @@ Creé `RENDIMIENTO.md` con la tabla de las 16 funciones del motor (tiempo, espac
 
 ### Revisión de un compañero
 
-- **Revisor:** _(nombre)_
-- **Observación:** _(pendiente)_
-- **Respuesta:** _(pendiente)_
+- **Revisor:** Samuel Alexander
+- **Observación:** revisó el informe y el motor v0.2, confirmó que todo funciona y lo calificó con 10/10.
+- **Respuesta:** gracias por la revisión. Como no hubo observaciones por corregir, el informe de la v0.2 queda como está.
 
 ## MiniReto 9 · Clientes recurrentes en tiempo lineal
 
