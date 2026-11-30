@@ -438,3 +438,27 @@ Ordena una copia de los precios del catálogo de menor a mayor y pone un puntero
 | mejorSemanaBruta | O(n·k) | Para cada inicio suma k días |
 | mejorSemana | O(n) | Una suma inicial de k y luego un paso O(1) por día: k + (n − k) = n |
 | parMasCercano | O(n log n) | Ordenar cuesta O(n log n); los dos punteros son O(n). Domina el ordenamiento |
+
+## MiniReto 12 · Analítica Café Origen v1.0
+
+- `src/reporte.js` usa las versiones optimizadas y agrega 5 secciones nuevas: clientes recurrentes, producto estrella por ciudad, combo de regalo, cliente para cupón y mejor semana.
+- `node src/reporte.js 100000` genera 100.000 ventas y muestra todo en unos 100 ms, sin `NaN` ni `undefined`.
+- `RENDIMIENTO.md` tiene las complejidades de todas las funciones y la comparación v0.1 vs. v1.0 con mediciones reales: con 100.000 ventas, de 1 minuto sin optimizar a 71 ms.
+- README convertido en documentación del producto.
+
+## Cierre de la semana
+
+| MiniReto | Qué construí | Estrategia |
+|---|---|---|
+| 1. Primer tueste | Arreglo de 12 ventas, exploración y diccionario de datos | Mirar los datos antes de programar; detectar casos borde |
+| 2. Los números del día | Indicadores con `for...of` | Patrones contador, acumulador y máximo; normalización |
+| 3. Del ciclo al método | Versiones con métodos, agrupaciones y top k | `map`/`filter`/`reduce`, objetos como diccionario, `sort` sobre copia |
+| 4. Analítica v0.1 | Primer reporte por consola | Depuración: síntoma, hipótesis, prueba, causa, corrección |
+| 5. ¿Cuánto cuesta cada reporte? | Generador y contador de operaciones | Medir el crecimiento del trabajo: O(1) vs. O(n) |
+| 6. El reporte que se volvió lento | Diagnóstico de clientes recurrentes | Tiempos que se multiplican ×4 al duplicar n: O(n²) |
+| 7. Tiempo, memoria y cadenas | Cadena de métodos vs. una pasada | Complejidad espacial; O(4n) = O(n) |
+| 8. Analítica v0.2 | RENDIMIENTO.md | Riesgos ordenados y plan de optimización |
+| 9. Clientes recurrentes lineal | Versiones con Set y con Map | Guardar lo ya visto para no buscarlo de nuevo: O(n²) → O(n) |
+| 10. Combos y frecuencias | Combo regalo, producto estrella, cliente único | Map de complementos y conteo de frecuencias |
+| 11. Mejor racha y presupuesto | Mejor semana y par por presupuesto | Ventana deslizante y dos punteros sobre datos ordenados |
+| 12. Analítica v1.0 | Reporte final, comparación y documentación | Integrar solo versiones O(n) o mejores |

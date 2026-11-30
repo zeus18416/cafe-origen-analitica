@@ -1,4 +1,4 @@
-# Informe de rendimiento · Café Origen v0.2
+# Informe de rendimiento · Café Origen v1.0
 
 Mediciones hechas con `generarVentas(10000)` en Node.js. Los tiempos son de una ejecución, en milisegundos; las operaciones vienen de `src/medir.js`.
 
@@ -22,8 +22,18 @@ Mediciones hechas con `generarVentas(10000)` en Node.js. Los tiempos son de una 
 | clientesRecurrentes | clientes con más de una compra | O(n²) (peor caso O(n³) por `includes`) | O(n) | Dos ciclos anidados: n(n−1)/2 comparaciones | **513,9 ms** |
 | totalCiudadCadena | total de una ciudad con map/filter/map/reduce | O(n) | O(n) | Hasta 4 recorridos (4n → n) y 3 arreglos intermedios | 1,32 ms |
 | totalCiudadUnaPasada | total de una ciudad en un solo ciclo | O(n) | O(1) | Un recorrido, sin arreglos intermedios | 0,48 ms |
+| clientesRecurrentesSet | clientes recurrentes con dos Set | O(n) | O(n) | Un recorrido; `has` y `add` son O(1) | 1,46 ms |
+| comprasPorCliente | Map cliente → número de compras | O(n) | O(n) | Un recorrido con `get`/`set` O(1) | ≈ 1 ms |
+| clientesRecurrentesMap | recurrentes a partir de comprasPorCliente | O(n) | O(n) | Un recorrido de ventas y otro de clientes | 1,06 ms |
+| comboRegaloBruto | par de productos que suma un valor, probando todos los pares | O(m²) | O(1) | Dos ciclos anidados sobre el catálogo (m productos) | < 0,1 ms (m = 8) |
+| comboRegalo | par que suma un valor con Map de complementos | O(m) | O(m) | Un recorrido del catálogo | < 0,1 ms (m = 8) |
+| productoEstrellaPorCiudad | producto más frecuente de cada ciudad | O(n) | O(c·p) | Un recorrido con un Map de conteo por ciudad | incluido en el reporte v1.0 |
+| primerClienteUnico | primer cliente con una sola compra | O(n) | O(n) | Dos recorridos con un Map | incluido en el reporte v1.0 |
+| mejorSemanaBruta | mejor bloque de k días sumando cada bloque | O(d·k) | O(1) | Para cada inicio suma k días | 1,87 ms con 100.000 días |
+| mejorSemana | mejor bloque de k días con ventana deslizante | O(d) | O(1) | Un paso O(1) por día | 0,77 ms con 100.000 días |
+| parMasCercano | dos productos con la mayor suma sin pasar el presupuesto | O(m log m) | O(m) | Ordenar una copia domina; los dos punteros son O(m) | < 0,1 ms (m = 8) |
 
-n = número de ventas, c = ciudades distintas, p = productos distintos.
+n = número de ventas, c = ciudades distintas, p = productos distintos, m = productos del catálogo, d = días.
 
 ## Proyección para 1.000.000 de ventas
 
@@ -56,3 +66,20 @@ Criterio: qué tan rápido crece el tiempo y la memoria cuando crecen los datos;
 
 - **¿Qué trabajo se repite?** Para cada venta se vuelven a revisar todas las ventas siguientes preguntando "¿este cliente ya apareció?". La misma pregunta se responde una y otra vez recorriendo el arreglo. Además, `recurrentes.includes` recorre otro arreglo para saber si el cliente ya fue agregado.
 - **¿Qué información se podría guardar?** Los clientes ya vistos, en una estructura donde preguntar "¿ya lo vi?" cueste O(1) (un `Set`), o la cantidad de compras de cada cliente (un `Map`). Con eso basta un solo recorrido: si el cliente ya estaba en los vistos, es recurrente. El tiempo bajaría de O(n²) a O(n), a cambio de O(n) de memoria.
+
+## Comparación v0.1 vs. v1.0
+
+Medido con `node src/compararVersiones.js`, con las mismas ventas generadas para cada tamaño:
+
+- **v0.1**: las secciones del primer reporte.
+- **Sin optimizar**: las mismas preguntas del reporte final resueltas como estaba el motor antes del Día 3 (clientes recurrentes O(n²), combo por fuerza bruta, semana por fuerza bruta).
+- **v1.0**: el reporte final con las versiones optimizadas.
+
+| n | v0.1 | sin optimizar | v1.0 |
+|---|---|---|---|
+| 10.000 | 6,5 ms | 505,5 ms | 8,0 ms |
+| 100.000 | 35,6 ms | 60.319 ms (1 min) | 70,7 ms |
+
+Con 100.000 ventas, responder todas las preguntas pasa de **1 minuto a 71 ms** (unas 850 veces más rápido). La v1.0 responde 5 preguntas más que la v0.1 y sigue en el mismo orden de tiempo, porque todas sus funciones son O(n) o mejores. `node src/reporte.js 100000` imprime el reporte completo en unos 100 ms.
+
+Ninguna función del reporte final es O(n²). Las versiones O(n²) (`clientesRecurrentes`, `comboRegaloBruto`) quedan en el motor solo para comparar.
