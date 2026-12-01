@@ -1,10 +1,5 @@
-const productos = [
-  { producto: "Origen Nariño 250 g", precio: 26000 },
-  { producto: "Origen Huila 500 g", precio: 42000 },
-  { producto: "Origen Sierra 500 g", precio: 45000 },
-  { producto: "Prensa francesa", precio: 95000 },
-  { producto: "Molino manual", precio: 120000 }
-];
+// Usa el catálogo real (8 productos) para que las mediciones lo recorran completo
+const { catalogo: productos } = require("./catalogo");
 const ciudades = ["Medellín", "Bogotá", "Cali", "Pereira"];
 
 const azar = max => Math.floor(Math.random() * max);

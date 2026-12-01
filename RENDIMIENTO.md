@@ -47,7 +47,7 @@ Las funciones O(n) multiplican su tiempo por 100 al pasar de 10.000 a 1.000.000 
 | ventasPorCiudad / totalCiudadUnaPasada | 0,45–0,48 ms | ≈ 48 ms |
 | totalPorCiudad | 1,62 ms | ≈ 162 ms |
 | unidadesPorProducto | 0,38 ms | ≈ 38 ms |
-| topProductosPorValor | 0,43 ms | ≈ 43 ms (p no crece: siempre 5 productos) |
+| topProductosPorValor | 0,43 ms | ≈ 43 ms (p no crece: como máximo los 8 productos del catálogo) |
 | totalCiudadCadena | 1,32 ms | ≈ 132 ms, más la memoria de 3 arreglos de 1.000.000 |
 | clientesRecurrentes | 513,9 ms | ≈ 5.139 s ≈ **1 h 26 min**. Con la medición real de 100.000 (69,4 s × 100) da ≈ **1 h 56 min** |
 
