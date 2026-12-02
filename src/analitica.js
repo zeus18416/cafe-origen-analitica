@@ -1,7 +1,8 @@
 // Funciones de análisis del motor de Café Origen
 
+// Quita espacios sobrantes, mayúsculas y tildes: "Medellin" y " medellín " quedan iguales
 function normalizar(texto) {
-  return texto.trim().toLowerCase();
+  return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 function valorVenta(venta) {
@@ -78,30 +79,34 @@ function ventasPorCiudadM(ventas, ciudad) {
 }
 
 // Agrupa por ciudad normalizada; muestra el nombre como aparece la primera vez
+// Los grupos se arman en un Map (una ciudad o producto llamado "constructor" o
+// "__proto__" no choca con propiedades heredadas) y se devuelven como objeto
 function totalPorCiudad(ventas) {
-  const nombres = {};
-  return ventas.reduce((grupos, venta) => {
+  const nombres = new Map(); // ciudad normalizada -> nombre como aparece primero
+  const grupos = ventas.reduce((grupos, venta) => {
     const clave = normalizar(venta.ciudad);
-    if (!(clave in nombres)) nombres[clave] = venta.ciudad.trim();
-    const nombre = nombres[clave];
-    grupos[nombre] = (grupos[nombre] || 0) + valorVenta(venta);
+    if (!nombres.has(clave)) nombres.set(clave, venta.ciudad.trim());
+    const nombre = nombres.get(clave);
+    grupos.set(nombre, (grupos.get(nombre) || 0) + valorVenta(venta));
     return grupos;
-  }, {});
+  }, new Map());
+  return Object.fromEntries(grupos);
 }
 
 function unidadesPorProducto(ventas) {
-  return ventas.reduce((grupos, venta) => {
-    grupos[venta.producto] = (grupos[venta.producto] || 0) + venta.cantidad;
+  const grupos = ventas.reduce((grupos, venta) => {
+    grupos.set(venta.producto, (grupos.get(venta.producto) || 0) + venta.cantidad);
     return grupos;
-  }, {});
+  }, new Map());
+  return Object.fromEntries(grupos);
 }
 
 function topProductosPorValor(ventas, k) {
   const valores = ventas.reduce((grupos, venta) => {
-    grupos[venta.producto] = (grupos[venta.producto] || 0) + valorVenta(venta);
+    grupos.set(venta.producto, (grupos.get(venta.producto) || 0) + valorVenta(venta));
     return grupos;
-  }, {});
-  return [...Object.entries(valores)]
+  }, new Map());
+  return [...valores.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, k)
     .map(([producto, valor]) => ({ producto, valor }));
@@ -195,7 +200,7 @@ function comboRegalo(catalogo, valor) {
 function productoEstrellaPorCiudad(ventas) {
   const conteos = new Map(); // ciudad -> Map(producto -> veces)
   const nombres = new Map(); // ciudad normalizada -> nombre como aparece primero
-  const estrellas = {};
+  const estrellas = new Map(); // ciudad -> { producto, veces }
   for (const venta of ventas) {
     const clave = normalizar(venta.ciudad);
     if (!nombres.has(clave)) nombres.set(clave, venta.ciudad.trim());
@@ -204,12 +209,12 @@ function productoEstrellaPorCiudad(ventas) {
     const productos = conteos.get(ciudad);
     const veces = (productos.get(venta.producto) || 0) + 1;
     productos.set(venta.producto, veces);
-    const actual = estrellas[ciudad];
+    const actual = estrellas.get(ciudad);
     if (!actual || veces > actual.veces) {
-      estrellas[ciudad] = { producto: venta.producto, veces };
+      estrellas.set(ciudad, { producto: venta.producto, veces });
     }
   }
-  return estrellas;
+  return Object.fromEntries(estrellas);
 }
 
 function primerClienteUnico(ventas) {
