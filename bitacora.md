@@ -462,3 +462,10 @@ Ordena una copia de los precios del catálogo de menor a mayor y pone un puntero
 | 10. Combos y frecuencias | Combo regalo, producto estrella, cliente único | Map de complementos y conteo de frecuencias |
 | 11. Mejor racha y presupuesto | Mejor semana y par por presupuesto | Ventana deslizante y dos punteros sobre datos ordenados |
 | 12. Analítica v1.0 | Reporte final, comparación y documentación | Integrar solo versiones O(n) o mejores |
+
+## Ajustes finales después de la revisión
+
+- **Generador con el catálogo real:** `generador.js` ahora importa `catalogo.js` y sortea entre sus 8 productos, en vez de usar una lista de 5 copiada a mano. Así las mediciones también usan Filtros de papel, Taza de cerámica y Origen Huila 1 kg. En `RENDIMIENTO.md` se corrigió la nota de `topProductosPorValor` (p ≤ 8).
+- **Diccionarios con `Map`:** `totalPorCiudad`, `unidadesPorProducto`, `topProductosPorValor` y `productoEstrellaPorCiudad` agrupan en un `Map` y devuelven un objeto con `Object.fromEntries`. Una ciudad o un producto llamado `constructor` o `__proto__` ya no choca con propiedades heredadas de los objetos (probado con esos nombres).
+- **`normalizar` sin tildes:** además de `trim()` y `toLowerCase()`, aplica `normalize("NFD")` y quita los diacríticos, así que "Medellin" y "Medellín" quedan en el mismo grupo.
+- **Verificación:** `node src/verificar.js` sigue en OK en todos los pares, y los resultados con los datos del Día 1 no cambian. `node src/reporte.js` y `node src/reporte.js 100000` (≈ 0,3 s) corren sin `NaN`, `undefined` ni grupos duplicados.
