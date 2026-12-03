@@ -3,7 +3,7 @@ const { generarVentas } = require("./generador");
 const a = require("./analitica");
 
 const versiones = {
-  original: a.clientesRecurrentes,
+  original: a.clientesRecurrentesBruto,
   set: a.clientesRecurrentesSet,
   map: a.clientesRecurrentesMap
 };

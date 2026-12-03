@@ -13,7 +13,7 @@ function reporteV01(ventas) {
 // Mismas preguntas del reporte final, resueltas sin optimizar (como estaba el motor antes del Día 3)
 function reporteSinOptimizar(ventas) {
   reporteV01(ventas);
-  a.clientesRecurrentes(ventas);
+  a.clientesRecurrentesBruto(ventas);
   a.comboRegaloBruto(catalogo, 87000);
   a.mejorSemanaBruta(ventasDiarias, 7);
 }

@@ -116,7 +116,9 @@ function ventasDelDia(ventas, fecha) {
   return ventas.filter(venta => venta.fecha === fecha);
 }
 
-function clientesRecurrentes(ventas) {
+// Fuerza bruta (versión original del MiniReto 6): O(n²), peor caso O(n³) por el includes.
+// Reemplazada por clientesRecurrentesSet / clientesRecurrentesMap, O(n). Solo para comparar.
+function clientesRecurrentesBruto(ventas) {
   const recurrentes = [];
   for (let i = 0; i < ventas.length; i++) {
     for (let j = i + 1; j < ventas.length; j++) {
@@ -175,7 +177,8 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
-// Fuerza bruta: prueba todos los pares, O(n²)
+// Fuerza bruta: prueba todos los pares, O(n²).
+// Reemplazada por comboRegalo (Map de complementos), O(n). Solo para comparar.
 function comboRegaloBruto(catalogo, valor) {
   for (let i = 0; i < catalogo.length; i++) {
     for (let j = i + 1; j < catalogo.length; j++) {
@@ -225,7 +228,8 @@ function primerClienteUnico(ventas) {
   return null;
 }
 
-// Fuerza bruta: suma cada bloque de k días desde cero, O(n·k)
+// Fuerza bruta: suma cada bloque de k días desde cero, O(n·k).
+// Reemplazada por mejorSemana (ventana deslizante), O(n). Solo para comparar.
 function mejorSemanaBruta(dias, k) {
   if (k <= 0 || k > dias.length) return null;
   let mejor = null;
@@ -284,7 +288,7 @@ module.exports = {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
-  clientesRecurrentes,
+  clientesRecurrentesBruto,
   totalCiudadCadena,
   totalCiudadUnaPasada,
   clientesRecurrentesSet,
