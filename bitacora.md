@@ -301,8 +301,17 @@ Creé `RENDIMIENTO.md` con la tabla de las 16 funciones del motor (tiempo, espac
 ### Revisión de un compañero
 
 - **Revisor:** Samuel Alexander
-- **Observación:** revisó el informe y el motor v0.2, confirmó que todo funciona y lo calificó con 10/10.
-- **Respuesta:** gracias por la revisión. Como no hubo observaciones por corregir, el informe de la v0.2 queda como está.
+- **Observación 1:** `clientesRecurrentes` quedó exportada y fuera del reporte, así que cualquiera que lea el módulo puede elegirla creyendo que da lo mismo, y con un millón de ventas son casi dos horas sin timeout. Sugiere renombrar las versiones de fuerza bruta a `clientesRecurrentesBruto` y `comboRegaloBruto`, o moverlas a `src/legacy/`.
+- **Observación 2:** `RENDIMIENTO.md` no traduce la columna de espacio a megabytes, y la proyección dice que `topProductosPorValor` siempre ve cinco productos cuando el catálogo tiene ocho y el generador cinco. Pide unificar el generador con el catálogo y cuantificar la memoria.
+- **Observación 3 (menor):** `normalizar` no quita tildes, así que "Medellin" y "Medellín" quedan en grupos distintos con datos reales.
+
+**Respuesta a la observación 1:** tiene razón: la función más lenta del motor no se usa en ningún flujo y el nombre no lo advertía. La renombré a `clientesRecurrentesBruto` y actualicé `medirRecurrentes.js` y `compararVersiones.js`; `comboRegaloBruto` ya seguía la convención. No la moví a `src/legacy/` porque los scripts de medición la necesitan para la comparación antes/después. Además, cada versión de fuerza bruta (`clientesRecurrentesBruto`, `comboRegaloBruto`, `mejorSemanaBruta`) tiene ahora un comentario con su complejidad y la versión que la reemplaza.
+
+**Respuesta a la observación 2:** aceptada. El generador ahora importa `catalogo` y sortea entre los ocho productos, y en `RENDIMIENTO.md` se corrigió la nota de `topProductosPorValor`. Agregué la sección "Memoria medida con 1.000.000 de ventas": el arreglo ocupa unos 140 MB y `totalCiudadCadena` suma unos 110 MB más por sus arreglos intermedios, mientras que la versión de una pasada no agrega memoria.
+
+**Respuesta a la observación 3:** corregido: `normalizar` aplica `normalize("NFD")` y quita los diacríticos. Con los datos del Día 1 no cambia ningún resultado, y `node src/verificar.js` sigue en "OK" en todos los pares.
+
+**Verificación después de los cambios:** `node src/reporte.js`, `node src/reporte.js 100000`, `node src/verificar.js` y los scripts de medición corren sin errores. Ninguna función del reporte final es O(n²).
 
 ## MiniReto 9 · Clientes recurrentes en tiempo lineal
 
@@ -465,7 +474,4 @@ Ordena una copia de los precios del catálogo de menor a mayor y pone un puntero
 
 ## Ajustes finales después de la revisión
 
-- **Generador con el catálogo real:** `generador.js` ahora importa `catalogo.js` y sortea entre sus 8 productos, en vez de usar una lista de 5 copiada a mano. Así las mediciones también usan Filtros de papel, Taza de cerámica y Origen Huila 1 kg. En `RENDIMIENTO.md` se corrigió la nota de `topProductosPorValor` (p ≤ 8).
-- **Diccionarios con `Map`:** `totalPorCiudad`, `unidadesPorProducto`, `topProductosPorValor` y `productoEstrellaPorCiudad` agrupan en un `Map` y devuelven un objeto con `Object.fromEntries`. Una ciudad o un producto llamado `constructor` o `__proto__` ya no choca con propiedades heredadas de los objetos (probado con esos nombres).
-- **`normalizar` sin tildes:** además de `trim()` y `toLowerCase()`, aplica `normalize("NFD")` y quita los diacríticos, así que "Medellin" y "Medellín" quedan en el mismo grupo.
-- **Verificación:** `node src/verificar.js` sigue en OK en todos los pares, y los resultados con los datos del Día 1 no cambian. `node src/reporte.js` y `node src/reporte.js 100000` (≈ 0,3 s) corren sin `NaN`, `undefined` ni grupos duplicados.
+- Además de lo que respondí a Samuel en el MiniReto 8, `totalPorCiudad`, `unidadesPorProducto`, `topProductosPorValor` y `productoEstrellaPorCiudad` ahora agrupan en un `Map` y devuelven un objeto con `Object.fromEntries`. Así, una ciudad o un producto llamado `constructor` o `__proto__` ya no choca con propiedades heredadas de los objetos (lo probé con esos nombres).
